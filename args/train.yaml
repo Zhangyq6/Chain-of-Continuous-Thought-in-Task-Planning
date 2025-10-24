@@ -1,0 +1,37 @@
+# need 4 gpus
+
+project: cocovh
+save_path: ../autodl-tmp/runs/checkpoint
+name: cocovh_1
+
+only_eval: False
+
+coconut: True
+no_thoughts: False
+
+c_thought: 1
+epochs_per_stage: 4
+max_latent_stage: 10
+pad_latent_to_max: True
+max_seq_length: 5000
+
+save_only_improve: False
+uniform_prob: 0.0
+model_path: ../autodl-tmp/Meta-Llama-3-8B-Instruct
+# model_path: ../autodl-tmp/Llama-3
+# model_path: ../../model/gpt2
+load_model_path: None
+seed: 0
+resume: 0
+data_path: runs/dataset/virtualhome_env_coconut.p
+train_data_path: runs/dataset/training_data.p
+cache_path: ../autodl-tmp/runs/llama_finetune_cache
+lora_path: ../autodl-tmp/runs/lora
+reset_optimizer: True
+batch_size_training: 1
+debug: False
+gradient_accumulation_steps: 4
+save_step: 2000
+num_epochs: 50
+lr: !!float "1e-4"
+weight_decay: 0.01
