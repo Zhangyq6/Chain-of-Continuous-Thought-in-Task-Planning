@@ -311,18 +311,17 @@ def main():
     configs = Config(config_dict)
     set_seed(configs.seed)    
 
-    # tokenizer = AutoTokenizer.from_pretrained(configs.model_path, trust_remote_code=True)
-    # tokenizer.pad_token = tokenizer.eos_token
-    # tokenizer.add_tokens("<|start-latent|>")
-    # tokenizer.add_tokens("<|end-latent|>")
-    # tokenizer.add_tokens("<|latent|>")
-    # latent_id = tokenizer.convert_tokens_to_ids("<|latent|>")
-    # start_id = tokenizer.convert_tokens_to_ids("<|start-latent|>")
-    # end_id = tokenizer.convert_tokens_to_ids("<|end-latent|>")
+    tokenizer = AutoTokenizer.from_pretrained(configs.model_path, trust_remote_code=True)
+    tokenizer.pad_token = tokenizer.eos_token
+    tokenizer.add_tokens("<|start-latent|>")
+    tokenizer.add_tokens("<|end-latent|>")
+    tokenizer.add_tokens("<|latent|>")
+    latent_id = tokenizer.convert_tokens_to_ids("<|latent|>")
+    start_id = tokenizer.convert_tokens_to_ids("<|start-latent|>")
+    end_id = tokenizer.convert_tokens_to_ids("<|end-latent|>")
     
     # process dataset
-    # breakpoint()
-    # max_size = 50 if configs.debug else 100000
+    max_size = 50 if configs.debug else 100000
     with open(configs.train_data_path,"rb")  as f:
         data_list = pickle.load(f)[:max_size]
         breakpoint()
@@ -350,28 +349,28 @@ def main():
     for epoch in range(configs.resume, configs.num_epochs):
         # Curriculum Learning dataset 
         scheduled_stage =  epoch // configs.epochs_per_stage
-        # dataset_train = get_cot_latent_dataset(
-        #     scheduled_stage,
-        #     base_dataset_train,
-        #     configs,
-        #     start_id,
-        #     latent_id,
-        #     end_id,
-        #     no_special_marker=configs.no_thoughts,
-        #     shuffle=True,
-        # )
+        dataset_train = get_cot_latent_dataset(
+            scheduled_stage,
+            base_dataset_train,
+            configs,
+            start_id,
+            latent_id,
+            end_id,
+            no_special_marker=configs.no_thoughts,
+            shuffle=True,
+        )
         
-        # print("-"*20+f"finetune_{epoch}"+"-"*20)
-        # if epoch == 0:
-        #     cur_model_path = configs.model_path
-        # else:
-        #     cur_model_path = os.path.join(configs.save_path, f"checkpoint_{epoch}")
-        #     print("Load model from: ",cur_model_path)            
-        # cur_save_path = os.path.join(configs.save_path, f"checkpoint_{epoch+1}")
-        # cur_lora_path = os.path.join(configs.lora_path, f"{epoch+1}")
-        # finetune(configs, tokenizer, cur_model_path, cur_save_path, cur_lora_path, dataset_train)
+        print("-"*20+f"finetune_{epoch}"+"-"*20)
+        if epoch == 0:
+            cur_model_path = configs.model_path
+        else:
+            cur_model_path = os.path.join(configs.save_path, f"checkpoint_{epoch}")
+            print("Load model from: ",cur_model_path)            
+        cur_save_path = os.path.join(configs.save_path, f"checkpoint_{epoch+1}")
+        cur_lora_path = os.path.join(configs.lora_path, f"{epoch+1}")
+        finetune(configs, tokenizer, cur_model_path, cur_save_path, cur_lora_path, dataset_train)
         
-        # cur_model_path = cur_save_path
+        cur_model_path = cur_save_path
 
         # evalution
         # print("-"*20+f"evalution_{epoch}"+"-"*20)
